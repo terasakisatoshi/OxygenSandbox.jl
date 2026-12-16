@@ -46,7 +46,7 @@ oxygensandbox/
 ### 前提条件
 
 - Julia (1.9以上推奨)
-- Node.js 20.19+ または 22.12+
+- Node.js 22.12 以上の 22 LTS、または 24 LTS
 - npm
 
 ### バックエンドセットアップ
@@ -75,7 +75,7 @@ oxygensandbox/
 
 ## 実行手順
 
-本番ビルドは `npm run build` で `frontend/dist/` に生成されます。本番の配信サーバーでは同一オリジンの `/api` をバックエンドに転送してください。
+開発は `npm start`、本番ビルドは `npm run build` で `frontend/dist/` に生成されます。`npm run preview` はビルド済みのファイルをローカルで確認するコマンドで、本番配信用ではありません。本番の配信サーバーでは同一オリジンの `/api` をバックエンドに転送してください。
 
 ### バックエンドの起動
 
