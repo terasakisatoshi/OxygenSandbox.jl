@@ -25,8 +25,8 @@ oxygensandbox/
 │   ├── package.json        # Node.js 依存関係
 │   ├── package-lock.json   # Node.js 依存関係ロックファイル
 │   ├── tsconfig.json       # TypeScript 設定
-│   ├── public/
-│   │   └── index.html      # HTML テンプレート
+│   ├── index.html          # HTML エントリーポイント
+│   ├── vite.config.mjs     # 開発サーバーと API プロキシ
 │   └── src/
 │       ├── index.tsx       # React エントリーポイント
 │       ├── App.tsx         # メインアプリコンポーネント
@@ -46,8 +46,8 @@ oxygensandbox/
 ### 前提条件
 
 - Julia (1.9以上推奨)
-- Node.js (18以上推奨)
-- npm または yarn
+- Node.js 20.19+ または 22.12+
+- npm
 
 ### バックエンドセットアップ
 
@@ -70,10 +70,12 @@ oxygensandbox/
 
 2. npm依存関係をインストール:
    ```bash
-   npm install
+   npm ci
    ```
 
 ## 実行手順
+
+本番ビルドは `npm run build` で `frontend/dist/` に生成されます。本番の配信サーバーでは同一オリジンの `/api` をバックエンドに転送してください。
 
 ### バックエンドの起動
 
@@ -144,13 +146,13 @@ oxygensandbox/
 
 2. **フロントエンドビルドエラー**:
    ```bash
-   rm -rf node_modules package-lock.json
-   npm install
+   rm -rf node_modules
+   npm ci
    ```
 
 3. **CORS エラー**:
    - バックエンドが正しく起動していることを確認
-   - `package.json`の`proxy`設定を確認
+   - `vite.config.mjs` の `proxy` 設定を確認
 
 4. **"Expected PNG image but received different content type" エラー**:
    - このエラーは修正済みです
@@ -161,12 +163,11 @@ oxygensandbox/
    - React useEffect の依存関係が最適化されました
 
 6. **npm セキュリティ警告**:
-   - 開発環境のみに影響する警告です
-   - 本番環境では `npm run build` を使用してください
+   - `npm audit` を実行し、ロックファイルの依存関係を確認してください
 
 ### ポート設定
 - バックエンド: 8080（`oxygen_server.jl`で変更可能）
-- フロントエンド: 3000（React標準）
+- フロントエンド: 3000（Vite設定）
 - プロキシ設定により自動的に連携
 
 ## 最近の更新
