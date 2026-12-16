@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "f89d6c597620a71abcdb3bef732aa2d4de0fe77e"
+project_hash = "8ea0f8327599bb7f533ed9dd2f16b1282166b787"
 
 [[deps.AliasTables]]
 deps = ["PtrArrays", "Random"]
