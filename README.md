@@ -45,7 +45,7 @@ oxygensandbox/
 
 ### 前提条件
 
-- Julia (1.9以上推奨)
+- Julia 1.11 以上（最新版の 1.x を推奨）
 - Node.js 22.12 以上の 22 LTS、または 24 LTS
 - npm
 
