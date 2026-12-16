@@ -68,7 +68,7 @@ function generate_cos_plot()
 end
 
 # CORS設定
-@oxidise
+@oxidize
 function cors_handler(req)
     return Dict(
         "Access-Control-Allow-Origin" => "*",
@@ -108,5 +108,5 @@ end
 
 # サーバー起動
 println("Starting Plot API server on port 8080...")
-serve(host="127.0.0.1", port=8080)
+serve(host="127.0.0.1", port=8080, mcp=false)
 

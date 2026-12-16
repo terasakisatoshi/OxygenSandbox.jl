@@ -1,0 +1,76 @@
+name: Julia backend smoke
+on:
+  pull_request:
+    paths: ['backend/**', '.github/workflows/backend-smoke.yml']
+  push:
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/backend-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  backend-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GKSwstype: '100'
+      JULIA_NUM_PRECOMPILE_TASKS: '2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
+        with:
+          version: '1'
+      - name: Instantiate committed environment
+        run: julia --startup-file=no --project=backend -e 'using Pkg; Pkg.instantiate()'
+      - name: Smoke-test both backend entry points
+        shell: bash
+        run: |
+          for entry in backend/src/oxygen_server.jl backend/src/server.jl; do
+            log="$RUNNER_TEMP/plot-server.log"
+            julia --startup-file=no --project=backend "$entry" >"$log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; cat "$log"' EXIT
+            for i in $(seq 1 120); do
+              if curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:8080/health >/dev/null 2>&1; then break; fi
+              kill -0 "$pid"
+              sleep 2
+            done
+            python3 - <<'PY'
+          import json, struct, urllib.error, urllib.request, zlib
+
+          base = "http://127.0.0.1:8080"
+          with urllib.request.urlopen(base + "/health", timeout=30) as response:
+              assert response.status == 200 and json.load(response)["status"] == "ok"
+          try:
+              urllib.request.urlopen(base + "/mcp", timeout=30)
+          except urllib.error.HTTPError as error:
+              assert error.code == 404
+          else:
+              raise AssertionError("Unexpected MCP route")
+
+          images = []
+          for route in ("sin", "cos"):
+              with urllib.request.urlopen(base + "/api/1/" + route, timeout=90) as response:
+                  assert response.status == 200
+                  assert response.headers.get_content_type() == "image/png"
+                  data = response.read()
+              assert data[:8] == b"\x89PNG\r\n\x1a\n"
+              assert struct.unpack_from(">II", data, 16) == (800, 600)
+              offset = 8
+              while offset < len(data):
+                  length = struct.unpack_from(">I", data, offset)[0]
+                  chunk = data[offset + 4:offset + length + 8]
+                  assert zlib.crc32(chunk) == struct.unpack_from(">I", data, offset + length + 8)[0]
+                  offset += length + 12
+              assert offset == len(data) and chunk == b"IEND"
+              images.append(data)
+          assert images[0] != images[1]
+          PY
+            kill "$pid"
+            wait "$pid" || true
+            trap - EXIT
+            echo "Verified $entry on localhost"
+          done
+      - name: Check that the manifest stayed unchanged
+        run: git diff --exit-code -- backend/Project.toml backend/Manifest.toml

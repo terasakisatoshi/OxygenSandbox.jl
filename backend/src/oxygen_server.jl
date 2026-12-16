@@ -68,7 +68,7 @@ function generate_cos_plot()
 end
 
 # CORS設定のミドルウェア
-@oxidise
+@oxidize
 function cors_middleware(req::HTTP.Request)
     # CORSヘッダーを設定
     headers = Dict{String, String}(
@@ -111,7 +111,7 @@ end
 # サーバー起動
 function start_server(port::Int=8080)
     println("Starting Plot API server on port $port...")
-    serve(host="127.0.0.1", port=port)
+    serve(host="127.0.0.1", port=port, mcp=false)
 end
 
 # メイン実行部分
